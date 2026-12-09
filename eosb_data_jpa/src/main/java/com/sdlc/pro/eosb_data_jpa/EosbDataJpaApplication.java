@@ -6,13 +6,12 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
-import org.hibernate.Transaction;
 import org.hibernate.engine.spi.PersistenceContext;
 import org.hibernate.engine.spi.SessionImplementor;
 
+
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 
@@ -22,66 +21,29 @@ public class EosbDataJpaApplication {
     static final EntityManager entityManager = entityMangerFactory.createEntityManager();
 
     private static Course course1, course2, course3, course4;
-    private static Student student1, student2, student3, student4;
-    private static List<Course> courseList1, courseList2, courseList3, courseList4;
+    private static Student student1, student2, student3;
+    private static List<Course> courseList1, courseList2, courseList3;
 
 
     public static void main(String[] args) {
         //SpringApplication.run(EosbDataJpaApplication.class, args);
 
-        createSomeCourses();
-        createListonCourses();
-        createSomeStudents();
 
         transactional(entityManager -> {
 
+/*            createSomeCourses();
+            createListonCourses();
+            createSomeStudents();
 
-            persistSomeCourses(course1, course2, course3, course4);
-            persistSomeStudents(student1, student2, student3, student4);
+             persistSomeCourses(course1, course2, course3, course4);
+             persistSomeStudents(student1, student2, student3);
 
-
-
-
-
-
-
-
+             checkPersistentStateObjects(1,2,3);
+*/
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        /*
-            entityManager.find(Student.class, 11);
-            entityManager.find(Student.class, 13);
-            entityManager.find(Student.class, 15);
-
-
-            // Check all the Entity which are in 'Persistent' state
-            SessionImplementor session =
-                    entityManager.unwrap(SessionImplementor.class);
-
-            PersistenceContext persistenceContext =
-                    session.getPersistenceContext();
-
-            for (Object entity : persistenceContext.getEntitiesByKey().values()) {
-                System.out.println("Entity: " + entity);
-            }*/
+            var s = entityManager.createQuery("select s from Student s JOIN FETCH  s.courseList").getResultList();
+            System.out.println(s);
 
 
         });
@@ -123,29 +85,18 @@ public class EosbDataJpaApplication {
         student1 = new Student("Md", 3.1f, courseList1);
         student2 = new Student("Monjurul", 3.2f, courseList2);
         student3 = new Student("Hasan", 3.3f, courseList3);
-        student4 = new Student("Razu", 3.4f, courseList4);
     }
 
     private static void createListonCourses() {
         courseList1 = new ArrayList<>();
         courseList1.add(course1);
-        courseList1.add(course2);
-        courseList1.add(course3);
 
         courseList2 = new ArrayList<>();
         courseList2.add(course2);
         courseList2.add(course3);
-        courseList2.add(course4);
 
         courseList3 = new ArrayList<>();
-        courseList3.add(course1);
-        courseList3.add(course3);
         courseList3.add(course4);
-
-        courseList4 = new ArrayList<>();
-        courseList4.add(course1);
-        courseList4.add(course2);
-        courseList4.add(course4);
     }
 
 
@@ -158,6 +109,27 @@ public class EosbDataJpaApplication {
     private static void persistSomeCourses(Course... courses) {
         for (Course course : courses) {
             entityManager.persist(course);
+        }
+    }
+
+
+    private static void checkPersistentStateObjects(int... id) {
+
+
+        for (int i : id) {
+            entityManager.find(Student.class, i);
+        }
+
+
+        // Check all the Entity which are in 'Persistent' state
+        SessionImplementor session =
+                entityManager.unwrap(SessionImplementor.class);
+
+        PersistenceContext persistenceContext =
+                session.getPersistenceContext();
+
+        for (Object entity : persistenceContext.getEntitiesByKey().values()) {
+            System.out.println("Entity: " + entity);
         }
     }
 }
