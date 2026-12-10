@@ -3,6 +3,9 @@ package com.sdlc.pro.eosb_data_jpa.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.DynamicUpdate;
+import jakarta.persistence.JoinColumn;
+
+import java.util.List;
 
 @Entity
 @Getter
@@ -16,12 +19,17 @@ public class Student {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Integer id;
     private String name;
     private float cgpa;
 
-    public Student(String name, float cgpa){
+    @ManyToMany(fetch = FetchType.EAGER)
+    private List<Course> courseList;
+
+    public Student(String name, float cgpa, List<Course> courses){
         this.name = name;
         this.cgpa = cgpa;
+        this.courseList = courses;
     }
+
 }
