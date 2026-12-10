@@ -2,15 +2,16 @@ package com.sdlc.pro.eosb_data_jpa;
 
 import com.sdlc.pro.eosb_data_jpa.entity.Course;
 import com.sdlc.pro.eosb_data_jpa.entity.Student;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.Persistence;
+import jakarta.persistence.*;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
 import org.hibernate.engine.spi.PersistenceContext;
 import org.hibernate.engine.spi.SessionImplementor;
 
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -31,21 +32,96 @@ public class EosbDataJpaApplication {
 
         transactional(entityManager -> {
 
-/*            createSomeCourses();
+
+           /* createSomeCourses();
             createListonCourses();
             createSomeStudents();
 
-             persistSomeCourses(course1, course2, course3, course4);
-             persistSomeStudents(student1, student2, student3);
+            persistSomeCourses(course1, course2, course3, course4);
+            persistSomeStudents(student1, student2, student3);
 
-             checkPersistentStateObjects(1,2,3);
-*/
-
+            checkPersistentStateObjects(1,2,3);
 
             var s = entityManager.createQuery("select s from Student s JOIN FETCH  s.courseList").getResultList();
-            System.out.println(s);
+            System.out.println(s);*/
 
 
+
+
+
+            CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
+            CriteriaQuery<Object[]> criteriaQuery = criteriaBuilder.createQuery(Object[].class);
+            Root<Student> root = criteriaQuery.from(Student.class);
+
+
+            criteriaQuery.multiselect(root.get("id"), root.get("cgpa"), root.get("name"), root.get("courseList"));
+            criteriaQuery.where(criteriaBuilder.equal(root.get("courseList").get("courseId"), "3"));
+
+
+            TypedQuery<Object[]> typedQuery = entityManager.createQuery(criteriaQuery);
+            var result = typedQuery.getResultList();
+
+            for(var r : result){
+                System.out.println(Arrays.toString(r));
+            }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            /*CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
+            CriteriaQuery<Object[]> criteriaQuery = criteriaBuilder.createQuery(Object[].class);
+            Root<Student> root = criteriaQuery.from(Student.class);
+
+
+            criteriaQuery.multiselect(root.get("id"), root.get("name"));
+            criteriaQuery.where(criteriaBuilder.equal(root.get("courseList").get("courseName"), "AI"));
+
+
+            TypedQuery<Object[]> typedQuery = entityManager.createQuery(criteriaQuery);
+            var res = typedQuery.getResultList();
+            for(var r : res){
+                System.out.println(Arrays.toString(r));
+            }
+            */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*
+
+*/
         });
 
 
@@ -92,10 +168,12 @@ public class EosbDataJpaApplication {
         courseList1.add(course1);
 
         courseList2 = new ArrayList<>();
+        courseList2.add(course1);
         courseList2.add(course2);
         courseList2.add(course3);
 
         courseList3 = new ArrayList<>();
+        courseList3.add(course3);
         courseList3.add(course4);
     }
 

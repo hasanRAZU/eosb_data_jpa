@@ -23,8 +23,7 @@ public class Student {
     private String name;
     private float cgpa;
 
-    @OneToMany(fetch = FetchType.EAGER)
-    @JoinColumn(name = "stu_id", referencedColumnName = "id")
+    @ManyToMany(fetch = FetchType.EAGER)
     private List<Course> courseList;
 
     public Student(String name, float cgpa, List<Course> courses){
